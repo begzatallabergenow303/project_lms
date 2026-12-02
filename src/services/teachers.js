@@ -3,7 +3,7 @@ import argon from "argon2"
 
 class TeachersServices {
     async createTeacher(req, res) {
-        const { fullname, phone, password } = req.body
+        const { fullname, phone, password, experience, job, description, site, instagram, telegram, linkedin, facebook, github } = req.body
 
         const existTeacher = await pool.query('select * from teachers where phone=$1', [phone])
 
@@ -15,7 +15,7 @@ class TeachersServices {
         }
 
         const hashPassword = await argon.hash(password)
-        await pool.query('insert into teachers(fullname, phone, password) values($1,$2,$3)', [fullname, phone, hashPassword])
+        await pool.query('insert into teachers(fullname, phone, password, experience, job, description, site, instagram, telegram, linkedin, facebook, github) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', [fullname, phone, hashPassword, experience, job, description, site, instagram, telegram, linkedin, facebook, github])
 
         return {
             status: 200,
@@ -24,7 +24,7 @@ class TeachersServices {
     }
 
     async getAllTeachers() {
-        let allTeachers = await pool.query('select id, fullname, phone, photo, status, experience, job, description, site, instagram, telegram, linkedin, facebook, github, created_at from teachers')
+        let allTeachers = await pool.query('select id, fullname, phone, photo, status, role, experience, job, description, site, instagram, telegram, linkedin, facebook, github, created_at from teachers')
 
         return {
             status: 200,
@@ -44,7 +44,7 @@ class TeachersServices {
             }
         }
 
-        let teacher = await pool.query('select id, fullname, phone, photo, status, experience, job, description, site, instagram, telegram, linkedin, facebook, github, created_at from teachers where id=$1', [teacherId])
+        let teacher = await pool.query('select id, fullname, phone, photo, status, role, experience, job, description, site, instagram, telegram, linkedin, facebook, github, created_at from teachers where id=$1', [teacherId])
 
 
         return {
@@ -53,7 +53,7 @@ class TeachersServices {
         }
     }
 
-    async updateTeacher(req,res){
+    async updateTeacher(req){
         const { teacherId } = req.params
         const { fullname, phone, password, job, experience, description } = req.body
         const photo = req.file?.filename
@@ -66,28 +66,15 @@ class TeachersServices {
             }
         }
 
-        if(fullname){
-            await pool.query('update teachers set fullname=$1 where id=$2', [fullname, teacherId])
+        let str = ""
+        for( let key in req.body){
+            str += `${key}='${req.body[key]}',`
         }
-        if(phone){
-            await pool.query('update teachers set phone=$1 where id=$2', [phone, teacherId])
-        }
-        if(password){
-            const hashPassword = await argon.hash(password)
-            await pool.query('update teachers set password=$1 where id=$2', [hashPassword, teacherId])
-        }
-        if(job){
-            await pool.query('update teachers set job=$1 where id=$2', [job, teacherId])
-        }
-        if(experience){
-            await pool.query('update teachers set experience=$1 where id=$2', [experience, teacherId])
-        }
-        if(description){
-            await pool.query('update teachers set description=$1 where id=$2', [description, teacherId])
-        }
-        if(photo){
-            await pool.query('update teachers set photo=$1 where id=$2', [photo, teacherId])
-        }
+        let s = str.split("")
+        s.splice(s.length-1,1)
+        let res = s.join("")
+
+        await pool.query(`update teachers set ${res} where id=$1`, [teacherId])
 
         return {
             status: 200,
@@ -107,7 +94,7 @@ class TeachersServices {
             }
         }
 
-        await pool.query('delete from teachers where id=$1', [teacherId])
+        await pool.query(`update teachers set status= 'inactive' where id=$1`, [teacherId])
 
         return {
             status: 200,

@@ -24,7 +24,7 @@ class AdminService{
     }
 
     async getAllAdmins(req,res){
-        let allAdmins = await pool.query('select id, fullname, phone, photo, status, created_at from admins')
+        let allAdmins = await pool.query('select id, fullname, phone, photo, status, role, created_at from admins')
 
         return{
             status: 200,
@@ -44,7 +44,7 @@ class AdminService{
             }
         }
 
-        let admin = await pool.query('select id, fullname, phone, photo, status, created_at from admins where id=$1', [adminId])
+        let admin = await pool.query('select id, fullname, phone, photo, status, role, created_at from admins where id=$1', [adminId])
 
         return {
             status: 200,
@@ -52,7 +52,7 @@ class AdminService{
         }
     }
 
-    async updateAdmin(req,res){
+    async updateAdmin(req){
         const { adminId } = req.params
         const { fullname, phone, password } = req.body
         const  photo  = req.file?.filename
@@ -66,22 +66,15 @@ class AdminService{
             }
         }
 
-        if(fullname){
-            await pool.query('update admins set fullname=$1 where id=$2', [fullname, adminId])
+        let str = ""
+        for( let key in req.body){
+            str += `${key}='${req.body[key]}',`
         }
+        let s = str.split("")
+        s.splice(s.length-1,1)
+        let res = s.join("")
 
-        if(phone){
-            await pool.query('update admins set phone=$1 where id=$2', [phone, adminId])
-        }
-
-        if(password){
-            const hashPassword = await argon.hash(password)
-            await pool.query('update admins set password=$1 where id=$2', [hashPassword, adminId])
-        }
-
-        if(photo){
-            await pool.query('update admins set photo=$1 where id=$2', [photo, adminId])
-        }
+        await pool.query(`update admins set ${res} where id=$1`,[adminId])
 
         return{
             status : 200,
@@ -101,7 +94,7 @@ class AdminService{
             }
         }
 
-        await pool.query('delete from admins where id=$1', [adminId])
+        await pool.query(`update admins set status= 'inactive' where id=$1`, [adminId])
 
         return{
             status: 200,

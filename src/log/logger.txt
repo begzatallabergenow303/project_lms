@@ -1,0 +1,5 @@
+[01.12.2026, 22:50:25_POST_/api/v1/courses_Error_ReferenceError: proces is not defined]
+[01.12.2026, 22:51:22_POST_/api/v1/courses_Error_ReferenceError: proces is not defined]
+[01.12.2026, 22:51:44_POST_/api/v1/courses_Error_ReferenceError: proces is not defined]
+
+        
