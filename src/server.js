@@ -13,18 +13,20 @@ app.use(express.json())
 app.use(fileUpload())
 app.use(appRouter)
 
-app.use((error,req,res,next) => {
-    if(error.status < 500){
-        return res.status(error.status).json({
-            status: error.status,
-            message: error.message
+app.use((err,req,res,next) => {
+    console.log(err)
+    if(err.status < 500){
+        console.log(err)
+        return res.status(err.status).json({
+            status: err.status,
+            message: err.message
         })
     }else {
         fs.appendFileSync(join(process.cwd(),"src","log","logger.txt"),`
 [${new Date().toLocaleString()}_${req.method}_${req.url}_${error.name}_${error.message}]\n
         `)
-        return res.status(error.status).json({
-            status: error.status,
+        return res.status(err.status).json({
+            status: err.status,
             message: "Internal server error"
         })
     }

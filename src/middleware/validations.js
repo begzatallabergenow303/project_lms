@@ -79,5 +79,47 @@ export default {
         }
 
         return next()
+    },
+
+    createCourse : (req,res,next) => {
+        let createCourse = Joi.object({
+            name : Joi.string().min(2).required(),
+            description : Joi.string().max(256),
+            level : Joi.string().required(),
+            price : Joi.number().positive().required(),
+            category_id : Joi.number().positive().integer()
+        })
+
+        const { error } = createCourse.validate(req.body)
+
+        if(error) {
+            return res.status(400).json({
+                status: 400,
+                message: error.message
+            })
+        }
+
+        return next()
+    },
+
+    updateCourse : (req,res,next) => {
+        let updateCourse = Joi.object({
+            name : Joi.string().min(2),
+            description : Joi.string().max(256),
+            level : Joi.string(),
+            price : Joi.number().positive(),
+            category_id : Joi.number().positive().integer()
+        })
+
+        const { error } = updateCourse.validate(req.files)
+
+        if(error) {
+            return res.status(400).json({
+                status: 400,
+                message: error.message
+            })
+        }
+
+        return next()
     }
 }

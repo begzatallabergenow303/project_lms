@@ -2,12 +2,12 @@ import courseServices from "../services/courses.js";
 
 class CourseControllers{
     async createCourse(req,res,next){
-        let resData = await courseServices.createCourse(req,res, next)
+        let resData = await courseServices.createCourse(req, res, next)
         return res.status(resData.status).json(resData)
     }
 
-    async getAllCourses(req,res){
-        let resData = await categoryService.getAllCourses()
+    async getAllCourses(req,res,next){
+        let resData = await courseServices.getAllCourses()
         return res.status(resData.status).json(resData)
     }
 
