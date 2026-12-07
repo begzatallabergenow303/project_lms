@@ -111,7 +111,59 @@ export default {
             category_id : Joi.number().positive().integer()
         })
 
-        const { error } = updateCourse.validate(req.files)
+        const { error } = updateCourse.validate(req.body)
+
+        if(error) {
+            return res.status(400).json({
+                status: 400,
+                message: error.message
+            })
+        }
+
+        return next()
+    },
+
+    createCategory : (req,res,next) => {
+        let createCategory = Joi.object({
+            name : Joi.string().min(2).required()
+        })
+
+        const { error } = createCategory.validate(req.body) 
+
+        if(error) {
+            return res.status(400).json({
+                status: 400,
+                message: error.message
+            })
+        }
+
+        return next()
+    },
+
+    updateCategory : (req,res,next) => {
+        let updateCategory = Joi.object({
+            name : Joi.string().min(2)
+        })
+
+        const { error } = updateCategory.validate(req.body) 
+
+        if(error) {
+            return res.status(400).json({
+                status: 400,
+                message: error.message
+            })
+        }
+
+        return next()
+    },
+
+    createSection : (req,res,next) => {
+        let createSection = Joi.object({
+            course_id : Joi.number().positive().integer().required(),
+            name : Joi.string().min(2).required()
+        })
+
+        const { error } = createSection.validate(req.body)
 
         if(error) {
             return res.status(400).json({

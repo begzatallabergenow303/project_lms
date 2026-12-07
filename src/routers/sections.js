@@ -1,0 +1,14 @@
+import express from "express"
+import sectionController from "../controllers/sections.js"
+import middleware from "../middleware/validations.js"
+import authGuard from "../middleware/auth.guard.js"
+import roleGuard from "../middleware/role.guard.js"
+
+const router = express.Router()
+
+router
+    .post("/sections", authGuard, roleGuard("teacher"), middleware.createSection, sectionController.createSection)
+    .get("/sections/:courseId", authGuard,roleGuard("admin", "teacher"),sectionController.getAllSections)
+    .put("/sections/:sectionId", authGuard, roleGuard("teacher"), sectionController.updateSection)
+
+export default router

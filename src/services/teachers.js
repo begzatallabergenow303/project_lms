@@ -32,24 +32,13 @@ class TeachersServices {
         }
     }
 
-    async getOneTeacher(req, res) {
-        const { teacherId } = req.params
-
-        const existTeacher = await pool.query('select * from teachers where id=$1', [teacherId])
-
-        if (!existTeacher.rows.length) {
-            return {
-                status: 404,
-                message: "Teacher not founded!"
-            }
-        }
-
-        let teacher = await pool.query('select id, fullname, phone, photo, status, role, experience, job, description, site, instagram, telegram, linkedin, facebook, github, created_at from teachers where id=$1', [teacherId])
-
+    async getMyCourses(req, next) {
+        const teacherId = req.user.id 
+        let courses = await pool.query('select * from courses where teacher_id=$1', [teacherId])
 
         return {
             status: 200,
-            data: teacher.rows
+            data: courses.rows
         }
     }
 

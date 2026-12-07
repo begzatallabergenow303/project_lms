@@ -64,44 +64,52 @@ class CourseServices {
         }
     }
 
-    async updateCategory(req){
-        const { categoryId } = req.params
-        const { name } = req.body 
+    async updateCourse(req){
+        const { courseId } = req.params
+        const { teacher_id, name, description, price } = req.body 
 
-        const existCategory = await pool.query('select * from categories where id=$1', [categoryId])
+        const existCourse = await pool.query('select * from courses where id=$1', [courseId])
 
-        if(!existCategory.rows.length){
+        if(!existCourse.rows.length){
             return {
                 status:404,
-                message:"This category not found!"
+                message:"This course not found!"
             }
         }
 
-        await pool.query('update categories set name=$1 where id=$2', [name, categoryId])
+        let str = ""
+        for( let key in req.body){
+            str += `${key}='${req.body[key]}',`
+        }
+        let s = str.split("")
+        s.splice(s.length-1,1)
+        let res = s.join("")
+
+        await pool.query(`update courses set ${res} where id=$1`, [courseId])
 
         return {
             status: 200,
-            message: "Category successfully updated!"
+            message: "Course successfully updated!"
         }
     }
 
-    async deleteCategory(req){
-        const { categoryId } = req.params
+    async deleteCourse(req){
+        const { courseId } = req.params
 
-        const existCategory = await pool.query('select * from categories where id=$1', [categoryId])
+        const existCourse = await pool.query('select * from courses where id=$1', [courseId])
 
-        if(!existCategory.rows.length){
+        if(!existCourse.rows.length){
             return {
                 status:404,
-                message:"This category not found!"
+                message:"This course not found!"
             }
         }
 
-        await pool.query(`update categories set status='inactive' where id=$1`, [ categoryId])
+        await pool.query(`update courses set is_active='false' where id=$1`, [ courseId])
 
         return {
             status: 200,
-            message: "Category successfully deleted!"
+            message: "Course successfully deleted!"
         }
     }
 }

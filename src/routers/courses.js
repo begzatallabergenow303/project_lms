@@ -7,7 +7,7 @@ const router = express.Router()
 router
     .post("/courses", authGuard, roleGuard("teacher"), middleware.createCourse,courseController.createCourse)
     .get("/all/courses", authGuard, roleGuard("admin"), courseController.getAllCourses)
-    .put("/courses/:courseId", middleware.updateCourse,courseController.updateCourse)
-    .delete("/courses/:courseId", courseController.deleteCourse)
+    .patch("/courses/:courseId", authGuard, roleGuard("admin", "teacher"), middleware.updateCourse, courseController.updateCourse)
+    .delete("/courses/:courseId", authGuard,roleGuard("admin"),courseController.deleteCourse)
 
 export default router

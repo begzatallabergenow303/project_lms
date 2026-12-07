@@ -8,7 +8,6 @@ class AuthService {
         const { phone, password } = req.body
 
         let existUser = await pool.query('select * from admins where phone=$1', [phone])
-
         if (!existUser.rows.length) {
             existUser = await pool.query('select * from teachers where phone=$1', [phone])
             if (!existUser.rows.length) {
@@ -23,7 +22,7 @@ class AuthService {
         let users = existUser.rows[0]
 
         return {
-            status: 201,
+            status: 200,
             message: "You are login!",
             role: users.role,
             accessToken: JWT.sign({ id: users.id, phone: users.phone, role: users.role }, process.env.JWT_SECRET, { expiresIn: "30min" }),

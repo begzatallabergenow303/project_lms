@@ -12,12 +12,12 @@ class CourseControllers{
     }
 
     async updateCourse(req,res){
-        let resData = await categoryService.updateCourse(req)
+        let resData = await courseServices.updateCourse(req)
         return res.status(resData.status).json(resData)
     }
 
     async deleteCourse(req,res){
-        let resData = await categoryService.deleteCourse(req)
+        let resData = await courseServices.deleteCourse(req)
         return res.status(resData.status).json(resData)
     }
 }

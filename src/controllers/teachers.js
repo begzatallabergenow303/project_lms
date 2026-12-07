@@ -10,8 +10,8 @@ class TeachersController{
         return res.status(resData.status).json(resData)
     }
 
-    async getOneTeacher(req,res){
-        let resData = await teacherService.getOneTeacher(req)
+    async getMyCourses(req,res,next){
+        let resData = await teacherService.getMyCourses(req,next)
 
         return res.status(resData.status).json(resData)
     }

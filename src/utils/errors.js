@@ -51,3 +51,12 @@ export class ForbiddenError extends Error{
         this.message = message
     }
 }
+
+export class ConflictError extends Error{
+    constructor(status,message){
+        super()
+
+        this.status = status
+        this.message = message
+    }
+}
