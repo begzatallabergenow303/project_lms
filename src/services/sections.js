@@ -4,7 +4,7 @@ import { NotFoundError, ConflictError, ForbiddenError } from "../utils/errors.js
 class SectionService {
     async createSection(req, next) {
         const { course_id, name } = req.body
-        let teacherId = req.user.id 
+        let teacherId = req.user.id
 
         const existCourse = await pool.query('select * from courses where id=$1', [course_id])
 
@@ -12,7 +12,7 @@ class SectionService {
             return next(new NotFoundError(404, "This course not found!"))
         }
 
-        if(existCourse.rows[0].teacher_id != teacherId){
+        if (existCourse.rows[0].teacher_id != teacherId) {
             return next(new ForbiddenError(403, "Forbidden"))
         }
 
@@ -32,14 +32,19 @@ class SectionService {
 
     async getAllSections(req, next) {
         const { courseId } = req.params
-        const teacherId = req.user.id 
-        let teacher = await pool.query('select c.teacher_id from courses c inner join teachers t on c.teacher_id=t.id where c.id=$1', [courseId])
-        
-        if(teacher.rows[0].teacher_id != teacherId){
+        const teacherId = req.user.id
+
+        const existcourse = await pool.query('select * from courses where id=$1', [courseId])
+        if (!existcourse.rows.length) {
+            return next(new NotFoundError(404, "Course not found!"))
+        }
+
+        if (existcourse.rows[0].teacher_id != teacherId) {
             return next(new ForbiddenError(403, "Forbidden"))
         }
 
-        let sections = await pool.query('select * from sections')
+        const sections = await pool.query('select * from sections where course_id=$1', [courseId])
+
         return {
             status: 200,
             data: sections.rows
@@ -47,16 +52,60 @@ class SectionService {
     }
 
     async updateSection(req, next) {
-        const { sectionId } = req.params
-        const { name } = req.body
+        const { courseId } = req.params
+        const { sectionId, name } = req.body
+        let teacherId = req.user.id
 
-        let existSection = await pool.query('select * from sections where id=$1', [sectionId])
+        const existCourse = await pool.query('select * from courses where id=$1', [courseId])
 
-        if(!existSection.rows.length){
-            return next(new NotFoundError(404,"Section Not Found!"))
+        if (!existCourse.rows.length) {
+            return next(new NotFoundError(404, "Course not found!"))
         }
 
+        if (existCourse.rows[0].teacher_id != teacherId) {
+            return next(new ForbiddenError(403, "Forbidden"))
+        }
 
+        let existSection = await pool.query('select * from sections where id=$1 and course_id=$2', [sectionId, courseId])
+
+        if (!existSection.rows.length) {
+            return next(new NotFoundError(404, "Not found!"))
+        }
+
+        await pool.query('update sections set name=$1 where id=$2', [name, sectionId])
+
+        return {
+            status: 200,
+            message: "Section name updated successfully!"
+        }
+    }
+
+    async deleteSection(req, next) {
+        const { courseId } = req.params
+        const { sectionId } = req.body
+        let teacherId = req.user.id
+
+        const existCourse = await pool.query('select * from courses where id=$1', [courseId])
+
+        if (!existCourse.rows.length) {
+            return next(new NotFoundError(404, "Course not found!"))
+        }
+
+        if (existCourse.rows[0].teacher_id != teacherId) {
+            return next(new ForbiddenError(403, "Forbidden"))
+        }
+
+        let existSection = await pool.query('select * from sections where id=$1 and course_id=$2', [sectionId, courseId])
+
+        if (!existSection.rows.length) {
+            return next(new NotFoundError(404, "Not found!"))
+        }
+
+        await pool.query('delete from sections where id=$1', [sectionId])
+        return {
+            status: 200,
+            message: "Section deleted"
+        }
     }
 }
 

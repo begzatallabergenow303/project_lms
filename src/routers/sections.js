@@ -9,6 +9,7 @@ const router = express.Router()
 router
     .post("/sections", authGuard, roleGuard("teacher"), middleware.createSection, sectionController.createSection)
     .get("/sections/:courseId", authGuard,roleGuard("admin", "teacher"),sectionController.getAllSections)
-    .put("/sections/:sectionId", authGuard, roleGuard("teacher"), sectionController.updateSection)
+    .put("/sections/:courseId", authGuard, roleGuard("teacher"), sectionController.updateSection)
+    .delete("/sections/:courseId",authGuard,roleGuard("teacher"), sectionController.deleteSection)
 
 export default router
