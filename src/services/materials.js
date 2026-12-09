@@ -1,7 +1,7 @@
 import { extname, join } from "path"
 import fs from "fs"
 import pool from "../config/db.js"
-import { ForbiddenError, NotFoundError } from "../utils/errors.js"
+import { ForbiddenError, NotFoundError, UnSupportedMediaError } from "../utils/errors.js"
 class MaterialService {
     async createMaterial(req, next) {
         const { lesson_id } = req.params
@@ -20,6 +20,10 @@ class MaterialService {
         }
 
         const filename = Date.now() + extname(file.name)
+        let fileType = [".avi", ".mov", ".mp4", ".jpeg", ".jpg", ".png", ".svg"]
+        if (!fileType.includes(extname(file.name))) {
+            next(new UnSupportedMediaError(415, "Invalid file type"))
+        }
 
         await pool.query('insert into materials(lesson_id,description,file) values($1,$2,$3)', [lesson_id, description, filename])
 
@@ -79,6 +83,10 @@ class MaterialService {
 
         if (file) {
             const filename = Date.now() + extname(file.name)
+            let fileType = [".avi", ".mov", ".mp4", ".jpeg", ".jpg", ".png", ".svg"]
+            if (!fileType.includes(extname(file.name))) {
+                next(new UnSupportedMediaError(415, "Invalid file type"))
+            }
 
             await pool.query('update materials set file=$1 where id=$2', [filename, materialId])
 
@@ -96,7 +104,7 @@ class MaterialService {
 
     }
 
-    async deleteMaterial(req,next) {
+    async deleteMaterial(req, next) {
         const { lesson_id, material_id } = req.params
 
         let teacherId = req.user.id

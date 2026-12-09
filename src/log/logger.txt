@@ -300,3 +300,6 @@
 [09.12.2026, 01:22:42_GET_/api/v1/sections/37_error_undefined]
 
         
+[09.12.2026, 09:58:08_POST_/api/v1/lessons_error_undefined]
+
+        

@@ -1,6 +1,6 @@
 import pool from "../config/db.js"
 import { extname, join } from "path"
-import { ConflictError, ForbiddenError, NotFoundError } from "../utils/errors.js"
+import { ConflictError, ForbiddenError, NotFoundError, UnSupportedMediaError } from "../utils/errors.js"
 class TaskService {
     async createTask(req, next) {
         const { lesson_id } = req.params
@@ -24,6 +24,10 @@ class TaskService {
         }
 
         const filename = file ? Date.now() + extname(file.name) : null
+        let fileType = [".avi", ".mov", ".mp4", ".jpeg", ".jpg", ".png", ".svg"]
+        if (!fileType.includes(extname(file.name))) {
+            next(new UnSupportedMediaError(415, "Invalid file type"))
+        }
 
         await pool.query('insert into tasks(lesson_id,description,file) values($1,$2,$3)', [lesson_id, description, filename])
 
@@ -58,12 +62,12 @@ class TaskService {
         let tasks = await pool.query('select * from tasks where lesson_id=$1', [lesson_id])
 
         return {
-            status:200,
+            status: 200,
             data: tasks.rows
         }
     }
 
-    async updateTask (req,next){
+    async updateTask(req, next) {
         const { lesson_id, task_id } = req.params
         const { description } = req.body
         const file = req.files?.file
@@ -75,7 +79,7 @@ class TaskService {
         }
 
         let existTask = await pool.query('select * from tasks where id=$1', [task_id])
-        if(!existTask.rows.length){
+        if (!existTask.rows.length) {
             return next(new NotFoundError(404, "Not Found!"))
         }
 
@@ -90,6 +94,10 @@ class TaskService {
 
         if (file) {
             const filename = Date.now() + extname(file.name)
+            let fileType = [".avi", ".mov", ".mp4", ".jpeg", ".jpg", ".png", ".svg"]
+            if (!fileType.includes(extname(file.name))) {
+                next(new UnSupportedMediaError(415, "Invalid file type"))
+            }
 
             await pool.query('update tasks set file=$1 where id=$2', [filename, task_id])
 
@@ -106,7 +114,7 @@ class TaskService {
         }
     }
 
-    async deleteTask(req,next){
+    async deleteTask(req, next) {
         const { lesson_id, task_id } = req.params
 
         let teacherId = req.user.id
@@ -117,7 +125,7 @@ class TaskService {
         }
 
         let existTask = await pool.query('select * from tasks where id=$1', [task_id])
-        if(!existTask.rows.length){
+        if (!existTask.rows.length) {
             return next(new NotFoundError(404, "Not Found!"))
         }
 
