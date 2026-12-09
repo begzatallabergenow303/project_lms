@@ -10,6 +10,7 @@ configDotenv()
 const app = express()
 
 app.use(express.json())
+app.use(express.static(join(process.cwd(),"src","uploads")))
 app.use(fileUpload())
 app.use(appRouter)
 

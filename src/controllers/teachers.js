@@ -29,6 +29,6 @@ class TeachersController{
     }
 }
 
-const teacherController = new TeachersController
+const teacherController = new TeachersController()
 
 export default teacherController

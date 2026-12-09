@@ -20,8 +20,13 @@ class CourseControllers{
         let resData = await courseServices.deleteCourse(req)
         return res.status(resData.status).json(resData)
     }
+
+    async getCourses(req,res,next){
+        let resData = await courseServices.getCourses(req,next)
+        return res.status(resData.status).json(resData)
+    }
 }
 
-const courseControllers = new CourseControllers
+const courseControllers = new CourseControllers()
 
 export default courseControllers

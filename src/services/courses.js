@@ -14,11 +14,11 @@ class CourseServices {
             let bannerType = [".jpeg", ".jpg", ".png", ".svg"]
             let videoTypoe = [".avi", ".mov", ".mp4"]
 
-            if(!bannerType.includes(extname(banner.name))){
+            if (!bannerType.includes(extname(banner.name))) {
                 next(new UnSupportedMediaError(415, "Invalid file type"))
             }
 
-            if(!videoTypoe.includes(extname(intro_video.name))){
+            if (!videoTypoe.includes(extname(intro_video.name))) {
                 next(new UnSupportedMediaError(415, "Invalid file type"))
             }
 
@@ -28,7 +28,7 @@ class CourseServices {
                 return next(new NotFoundError(404, "Category not found!"))
             }
 
-            await pool.query('insert into courses(banner, intro_video, teacher_id, name, description, level, price, category_id) values($1,$2,$3,$4,$5,$6,$7,$8)', [banner_name, intro_name, teacherId,name, description, level, price, category_id])
+            await pool.query('insert into courses(banner, intro_video, teacher_id, name, description, level, price, category_id) values($1,$2,$3,$4,$5,$6,$7,$8)', [banner_name, intro_name, teacherId, name, description, level, price, category_id])
 
             banner.mv(join(process.cwd(), "src", "uploads", "images", banner_name), (err) => {
                 if (err) {
@@ -51,12 +51,12 @@ class CourseServices {
         }
     }
 
-    async getAllCourses (){
+    async getAllCourses() {
         try {
             const courses = await pool.query('select * from courses')
 
             return {
-                status : 200,
+                status: 200,
                 data: courses.rows
             }
         } catch (error) {
@@ -64,25 +64,50 @@ class CourseServices {
         }
     }
 
-    async updateCourse(req){
+    async getCourses(req,next) {
+        const { categoryId } = req.params
+        let courses
+        if (categoryId) {
+            ourses = await pool.query(`select c.name, c.banner, c.description, c.price, json_build_object(
+            'photo',t.photo, 
+            'fullname', t.fullname
+            ) as teacher from courses c inner join teachers t on c.teacher_id=t.id where c.category_id=$1`, [categoryId])
+
+            if(!courses.rows.length){
+                return next(new NotFoundError(404, "Not Found!"))
+            }
+        } else {
+            courses = await pool.query(`select c.name, c.banner, c.description, c.price, json_build_object(
+            'photo',t.photo, 
+            'fullname', t.fullname
+            ) as teacher from courses c inner join teachers t on c.teacher_id=t.id`)
+        }
+
+        return {
+            status: 200,
+            data: courses.rows
+        }
+    }
+
+    async updateCourse(req) {
         const { courseId } = req.params
-        const { teacher_id, name, description, price } = req.body 
+        const { teacher_id, name, description, price } = req.body
 
         const existCourse = await pool.query('select * from courses where id=$1', [courseId])
 
-        if(!existCourse.rows.length){
+        if (!existCourse.rows.length) {
             return {
-                status:404,
-                message:"This course not found!"
+                status: 404,
+                message: "This course not found!"
             }
         }
 
         let str = ""
-        for( let key in req.body){
+        for (let key in req.body) {
             str += `${key}='${req.body[key]}',`
         }
         let s = str.split("")
-        s.splice(s.length-1,1)
+        s.splice(s.length - 1, 1)
         let res = s.join("")
 
         await pool.query(`update courses set ${res} where id=$1`, [courseId])
@@ -93,19 +118,19 @@ class CourseServices {
         }
     }
 
-    async deleteCourse(req){
+    async deleteCourse(req) {
         const { courseId } = req.params
 
         const existCourse = await pool.query('select * from courses where id=$1', [courseId])
 
-        if(!existCourse.rows.length){
+        if (!existCourse.rows.length) {
             return {
-                status:404,
-                message:"This course not found!"
+                status: 404,
+                message: "This course not found!"
             }
         }
 
-        await pool.query(`update courses set is_active='false' where id=$1`, [ courseId])
+        await pool.query(`update courses set is_active='false' where id=$1`, [courseId])
 
         return {
             status: 200,
@@ -114,6 +139,6 @@ class CourseServices {
     }
 }
 
-const courseServices = new CourseServices
+const courseServices = new CourseServices()
 
 export default courseServices

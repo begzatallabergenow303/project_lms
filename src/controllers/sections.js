@@ -27,7 +27,13 @@ class SectionController {
             return res.status(resData.status).json(resData)
         }
     }
+    async getSections(req, res, next) {
+        let resData = await sectionService.getSections(req, next)
+        if (resData) {
+            return res.status(resData.status).json(resData)
+        }
+    }
 }
 
-const sectionController = new SectionController
+const sectionController = new SectionController()
 export default sectionController

@@ -22,6 +22,6 @@ class CategoryControllers{
     }
 }
 
-const categoryController = new CategoryControllers
+const categoryController = new CategoryControllers()
 
 export default categoryController

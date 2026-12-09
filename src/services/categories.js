@@ -72,6 +72,6 @@ class CategoryServices {
     }
 }
 
-const categoryService = new CategoryServices
+const categoryService = new CategoryServices()
 
 export default categoryService

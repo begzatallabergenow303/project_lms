@@ -92,6 +92,6 @@ class TeachersServices {
     }
 }
 
-const teacherService = new TeachersServices
+const teacherService = new TeachersServices()
 
 export default teacherService

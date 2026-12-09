@@ -32,14 +32,15 @@ class SectionService {
 
     async getAllSections(req, next) {
         const { courseId } = req.params
-        const teacherId = req.user.id
+        const userId = req.user.id
 
-        const existcourse = await pool.query('select * from courses where id=$1', [courseId])
+        const existcourse = await pool.query('select * from courses c inner join payments p on c.id=p.course_id where c.id=$1', [courseId])
+
         if (!existcourse.rows.length) {
             return next(new NotFoundError(404, "Course not found!"))
         }
 
-        if (existcourse.rows[0].teacher_id != teacherId) {
+        if (userId !== existcourse.rows[0].teacher_id && userId !== existcourse.rows[0].student_id) {
             return next(new ForbiddenError(403, "Forbidden"))
         }
 
@@ -107,7 +108,28 @@ class SectionService {
             message: "Section deleted"
         }
     }
+
+    async getSections(req, next) {
+        const { courseId } = req.params
+
+        const existcourse = await pool.query('select * from courses where id=$1', [courseId])
+        if (!existcourse.rows.length) {
+            return next(new NotFoundError(404, "Course not found!"))
+        }
+
+        const sections = await pool.query(`select s.id, s.name, coalesce(
+            json_agg(json_build_object(
+            'id', l.id, 'name', l.name
+        ))filter (where l.id is not null), '[]')
+            as lessons
+            from sections s left join lessons l on s.id=l.section_id where s.course_id=$1 group by s.id, s.name`, [courseId])
+
+        return {
+            status: 200,
+            data: sections.rows
+        }
+    }
 }
 
-const sectionService = new SectionService
+const sectionService = new SectionService()
 export default sectionService
